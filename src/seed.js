@@ -9,6 +9,7 @@ import Branch from './models/Branch.js';
 import Zone from './models/Zone.js';
 import Screen from './models/Screen.js';
 import Content from './models/Content.js';
+import ScreenContent from './models/ScreenContent.js';
 
 dotenv.config();
 
@@ -24,6 +25,7 @@ const seedData = async () => {
     await Zone.deleteMany();
     await Screen.deleteMany();
     await Content.deleteMany();
+    await ScreenContent.deleteMany();
 
     console.log('Creating Super Admin user...');
     const adminUser = await User.create({
@@ -60,6 +62,7 @@ const seedData = async () => {
     ]);
 
     console.log('Creating Zones and Screens...');
+    const createdScreens = [];
     for (const branch of branches) {
       const inZone = await Zone.create({
         branchId: branch._id,
@@ -73,7 +76,7 @@ const seedData = async () => {
         description: 'Exit Zone',
       });
 
-      await Screen.create([
+      const screens = await Screen.create([
         {
           zoneId: inZone._id,
           screenName: `${branch.branchName} IN Screen 1`,
@@ -94,6 +97,50 @@ const seedData = async () => {
           deviceId: `DEV-${branch.branchName.substring(0, 3).toUpperCase()}-OUT-1`,
           resolution: '1920x1080',
           orientation: 'landscape',
+        },
+      ]);
+
+      createdScreens.push(...screens);
+    }
+
+    console.log('Creating Content Library Items...');
+    const contents = await Content.create([
+      {
+        organizationId: dmart._id,
+        title: 'Summer Sale Banner',
+        mediaType: 'image',
+        fileUrl: '/uploads/content/summer_sale.jpg',
+        imageDuration: 15,
+        status: 'active',
+        createdBy: adminUser._id,
+      },
+      {
+        organizationId: dmart._id,
+        title: 'Weekly Discounts Promo Video',
+        mediaType: 'video',
+        fileUrl: '/uploads/content/discounts.mp4',
+        imageDuration: 30,
+        status: 'active',
+        createdBy: adminUser._id,
+      },
+    ]);
+
+    console.log('Creating ScreenContent Mappings...');
+    if (createdScreens.length > 0 && contents.length > 0) {
+      await ScreenContent.create([
+        {
+          screenId: createdScreens[0]._id,
+          contentId: contents[0]._id,
+          displayOrder: 1,
+          publishStatus: 'published',
+          publishedAt: new Date(),
+        },
+        {
+          screenId: createdScreens[0]._id,
+          contentId: contents[1]._id,
+          displayOrder: 2,
+          publishStatus: 'published',
+          publishedAt: new Date(),
         },
       ]);
     }

@@ -2,10 +2,11 @@ import mongoose from 'mongoose';
 
 const contentSchema = new mongoose.Schema(
   {
-    screenId: {
+    organizationId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Screen',
+      ref: 'Organization',
       required: true,
+      index: true,
     },
     title: {
       type: String,
@@ -21,18 +22,23 @@ const contentSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    displayOrder: {
-      type: Number,
-      default: 1,
-    },
     imageDuration: {
       type: Number,
       default: 10,
     },
+    thumbnail: {
+      type: String,
+      default: '',
+    },
     status: {
       type: String,
-      enum: ['active', 'disabled'],
+      enum: ['active', 'inactive'],
       default: 'active',
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
     },
   },
   {

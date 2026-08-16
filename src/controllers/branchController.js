@@ -1,4 +1,5 @@
 import Branch from '../models/Branch.js';
+import Organization from '../models/Organization.js';
 import Zone from '../models/Zone.js';
 
 // @desc    Get all branches
@@ -58,6 +59,15 @@ export const createBranch = async (req, res, next) => {
   try {
     const { organizationId, branchName, address, city, state, status } = req.body;
 
+    if (!organizationId) {
+      return res.status(400).json({ success: false, message: 'Organization ID is required' });
+    }
+
+    const organization = await Organization.findById(organizationId);
+    if (!organization) {
+      return res.status(404).json({ success: false, message: 'Organization not found' });
+    }
+
     const branch = await Branch.create({
       organizationId,
       branchName,
@@ -93,7 +103,14 @@ export const updateBranch = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Branch not found' });
     }
 
-    if (organizationId) branch.organizationId = organizationId;
+    if (organizationId) {
+      const organization = await Organization.findById(organizationId);
+      if (!organization) {
+        return res.status(404).json({ success: false, message: 'Organization not found' });
+      }
+      branch.organizationId = organizationId;
+    }
+
     if (branchName) branch.branchName = branchName;
     if (address !== undefined) branch.address = address;
     if (city !== undefined) branch.city = city;

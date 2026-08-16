@@ -1,4 +1,5 @@
 import Zone from '../models/Zone.js';
+import Branch from '../models/Branch.js';
 import Screen from '../models/Screen.js';
 
 // @desc    Get all zones
@@ -58,6 +59,15 @@ export const createZone = async (req, res, next) => {
   try {
     const { branchId, name, description, status } = req.body;
 
+    if (!branchId) {
+      return res.status(400).json({ success: false, message: 'Branch ID is required' });
+    }
+
+    const branch = await Branch.findById(branchId);
+    if (!branch) {
+      return res.status(404).json({ success: false, message: 'Branch not found' });
+    }
+
     const zone = await Zone.create({
       branchId,
       name,
@@ -84,7 +94,14 @@ export const updateZone = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Zone not found' });
     }
 
-    if (branchId) zone.branchId = branchId;
+    if (branchId) {
+      const branch = await Branch.findById(branchId);
+      if (!branch) {
+        return res.status(404).json({ success: false, message: 'Branch not found' });
+      }
+      zone.branchId = branchId;
+    }
+
     if (name) zone.name = name;
     if (description !== undefined) zone.description = description;
     if (status !== undefined) zone.status = status;

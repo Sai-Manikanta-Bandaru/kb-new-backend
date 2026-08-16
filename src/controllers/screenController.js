@@ -1,5 +1,5 @@
 import Screen from '../models/Screen.js';
-import Content from '../models/Content.js';
+import ScreenContent from '../models/ScreenContent.js';
 import Zone from '../models/Zone.js';
 
 // @desc    Get all screens
@@ -71,15 +71,20 @@ export const getScreenById = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Screen not found' });
     }
 
-    // Retrieve playing content list sorted by displayOrder
-    const contents = await Content.find({ screenId: screen._id })
-      .sort({ displayOrder: 1, createdAt: 1 });
+    // Retrieve active playing content list sorted by displayOrder
+    const playlist = await ScreenContent.find({
+      screenId: screen._id,
+      status: 'active',
+      publishStatus: 'published',
+    })
+      .sort({ displayOrder: 1, createdAt: 1 })
+      .populate('contentId');
 
     res.json({
       success: true,
       data: {
         ...screen.toObject(),
-        playlist: contents,
+        playlist,
       },
     });
   } catch (error) {
@@ -93,6 +98,15 @@ export const getScreenById = async (req, res, next) => {
 export const createScreen = async (req, res, next) => {
   try {
     const { zoneId, screenName, deviceId, resolution, orientation, isOnline, status } = req.body;
+
+    if (!zoneId) {
+      return res.status(400).json({ success: false, message: 'Zone ID is required' });
+    }
+
+    const zoneExists = await Zone.findById(zoneId);
+    if (!zoneExists) {
+      return res.status(404).json({ success: false, message: 'Zone not found' });
+    }
 
     const existingDevice = await Screen.findOne({ deviceId });
     if (existingDevice) {
@@ -132,6 +146,14 @@ export const updateScreen = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Screen not found' });
     }
 
+    if (zoneId) {
+      const zoneExists = await Zone.findById(zoneId);
+      if (!zoneExists) {
+        return res.status(404).json({ success: false, message: 'Zone not found' });
+      }
+      screen.zoneId = zoneId;
+    }
+
     if (deviceId && deviceId !== screen.deviceId) {
       const deviceExists = await Screen.findOne({ deviceId });
       if (deviceExists) {
@@ -140,7 +162,6 @@ export const updateScreen = async (req, res, next) => {
       screen.deviceId = deviceId;
     }
 
-    if (zoneId) screen.zoneId = zoneId;
     if (screenName) screen.screenName = screenName;
     if (resolution !== undefined) screen.resolution = resolution;
     if (orientation !== undefined) screen.orientation = orientation;
@@ -170,12 +191,13 @@ export const deleteScreen = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Screen not found' });
     }
 
-    // Delete associated content entries
-    await Content.deleteMany({ screenId: req.params.id });
+    // Delete associated screen content mappings
+    await ScreenContent.deleteMany({ screenId: req.params.id });
 
     await screen.deleteOne();
-    res.json({ success: true, message: 'Screen and its assigned contents deleted successfully' });
+    res.json({ success: true, message: 'Screen and its assigned screen contents deleted successfully' });
   } catch (error) {
     next(error);
   }
 };
+

@@ -13,6 +13,7 @@ import branchRoutes from './routes/branchRoutes.js';
 import zoneRoutes from './routes/zoneRoutes.js';
 import screenRoutes from './routes/screenRoutes.js';
 import contentRoutes from './routes/contentRoutes.js';
+import screenContentRoutes from './routes/screenContentRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 
 dotenv.config();
@@ -46,6 +47,7 @@ app.use('/api/branches', branchRoutes);
 app.use('/api/zones', zoneRoutes);
 app.use('/api/screens', screenRoutes);
 app.use('/api/contents', contentRoutes);
+app.use('/api/screen-contents', screenContentRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
 // Error Handling Middleware

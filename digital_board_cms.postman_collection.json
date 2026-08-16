@@ -937,28 +937,10 @@
 			]
 		},
 		{
-			"name": "Content & Bulk Publishing",
+			"name": "Content Library",
 			"item": [
 				{
-					"name": "List Contents",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{base_url}}/api/contents",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"api",
-								"contents"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Upload Content (Single Screen)",
+					"name": "Upload Content to Library",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -971,13 +953,13 @@
 							"mode": "formdata",
 							"formdata": [
 								{
-									"key": "screenId",
-									"value": "SCREEN_ID_HERE",
+									"key": "organizationId",
+									"value": "ORGANIZATION_ID_HERE",
 									"type": "text"
 								},
 								{
 									"key": "title",
-									"value": "Welcome Banner",
+									"value": "Summer Sale Banner",
 									"type": "text"
 								},
 								{
@@ -1006,9 +988,59 @@
 					"response": []
 				},
 				{
-					"name": "⭐ Bulk Publish Content (Multi-Branch & Multi-Zone)",
+					"name": "List Content Library",
 					"request": {
-						"method": "POST",
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/contents?organizationId=",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"contents"
+							],
+							"query": [
+								{
+									"key": "organizationId",
+									"value": "",
+									"description": "Filter by Organization ID"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Content by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/contents/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"contents",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "CONTENT_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Content / Replace Media File",
+					"request": {
+						"method": "PUT",
 						"header": [
 							{
 								"key": "Authorization",
@@ -1020,7 +1052,7 @@
 							"formdata": [
 								{
 									"key": "title",
-									"value": "Summer Sale Promotion",
+									"value": "Updated Summer Sale Banner",
 									"type": "text"
 								},
 								{
@@ -1029,85 +1061,12 @@
 									"type": "text"
 								},
 								{
-									"key": "branchIds",
-									"value": "[\"BRANCH_ID_1\", \"BRANCH_ID_2\"]",
-									"type": "text"
-								},
-								{
-									"key": "zones",
-									"value": "[\"IN\", \"OUT\"]",
-									"type": "text"
-								},
-								{
 									"key": "file",
 									"type": "file",
-									"src": []
+									"src": [],
+									"description": "Upload new file to replace media (auto-reflects on all screens)"
 								}
 							]
-						},
-						"url": {
-							"raw": "{{base_url}}/api/contents/bulk-publish",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"api",
-								"contents",
-								"bulk-publish"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Reorder Content Playback Queue",
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"items\": [\n    {\n      \"contentId\": \"CONTENT_ID_1\",\n      \"displayOrder\": 1\n    },\n    {\n      \"contentId\": \"CONTENT_ID_2\",\n      \"displayOrder\": 2\n    }\n  ]\n}"
-						},
-						"url": {
-							"raw": "{{base_url}}/api/contents/reorder",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"api",
-								"contents",
-								"reorder"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update Content",
-					"request": {
-						"method": "PUT",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"title\": \"Updated Summer Sale Banner\",\n  \"imageDuration\": 20,\n  \"status\": \"active\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/api/contents/:id",
@@ -1130,7 +1089,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Content",
+					"name": "Delete Content from Library",
 					"request": {
 						"method": "DELETE",
 						"header": [
@@ -1153,6 +1112,200 @@
 								{
 									"key": "id",
 									"value": "CONTENT_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Publishing & ScreenContent",
+			"item": [
+				{
+					"name": "⭐ Bulk Publish Content (Multi-Branch, Multi-Zone, Multi-Screen)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"contentIds\": [\"CONTENT_ID_1\", \"CONTENT_ID_2\"],\n  \"branchIds\": [\"BRANCH_ID_1\"],\n  \"zones\": [\"IN\", \"OUT\"],\n  \"publishStatus\": \"published\",\n  \"status\": \"active\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/screen-contents/publish",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"screen-contents",
+								"publish"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Save Content as Draft to Screen",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"contentIds\": [\"CONTENT_ID_1\"],\n  \"screenIds\": [\"SCREEN_ID_1\"],\n  \"publishStatus\": \"draft\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/screen-contents/publish",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"screen-contents",
+								"publish"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Screen Content Mappings",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/screen-contents?screenId=",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"screen-contents"
+							],
+							"query": [
+								{
+									"key": "screenId",
+									"value": "",
+									"description": "Filter mappings by Screen ID"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Unpublish Content from Screen",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/screen-contents/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"screen-contents",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "SCREEN_CONTENT_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Screen Playback & Queue",
+			"item": [
+				{
+					"name": "Get Screen Playback Queue (Player API)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/screens/:screenId/content",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"screens",
+								":screenId",
+								"content"
+							],
+							"variable": [
+								{
+									"key": "screenId",
+									"value": "SCREEN_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reorder Screen Playback Queue",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"items\": [\n    {\n      \"screenContentId\": \"SCREEN_CONTENT_ID_1\",\n      \"displayOrder\": 1\n    },\n    {\n      \"screenContentId\": \"SCREEN_CONTENT_ID_2\",\n      \"displayOrder\": 2\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/screens/:screenId/reorder",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"screens",
+								":screenId",
+								"reorder"
+							],
+							"variable": [
+								{
+									"key": "screenId",
+									"value": "SCREEN_ID_HERE"
 								}
 							]
 						}

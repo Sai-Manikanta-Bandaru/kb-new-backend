@@ -1,5 +1,6 @@
 import Organization from '../models/Organization.js';
 import Branch from '../models/Branch.js';
+import Category from '../models/Category.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -60,6 +61,13 @@ export const createOrganization = async (req, res, next) => {
     const { categoryId, name, description, status } = req.body;
     let logoPath = '';
 
+    if (categoryId) {
+      const categoryExists = await Category.findById(categoryId);
+      if (!categoryExists) {
+        return res.status(404).json({ success: false, message: 'Category not found' });
+      }
+    }
+
     if (req.file) {
       logoPath = `/uploads/logos/${req.file.filename}`;
     }
@@ -92,6 +100,14 @@ export const updateOrganization = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Organization not found' });
     }
 
+    if (categoryId) {
+      const categoryExists = await Category.findById(categoryId);
+      if (!categoryExists) {
+        return res.status(404).json({ success: false, message: 'Category not found' });
+      }
+      organization.categoryId = categoryId;
+    }
+
     if (req.file) {
       // If previous logo exists, delete old file
       if (organization.logo) {
@@ -103,7 +119,6 @@ export const updateOrganization = async (req, res, next) => {
       organization.logo = `/uploads/logos/${req.file.filename}`;
     }
 
-    if (categoryId) organization.categoryId = categoryId;
     if (name) organization.name = name;
     if (description !== undefined) organization.description = description;
     if (status !== undefined) organization.status = status;

@@ -4,28 +4,60 @@ import {
   getContentById,
   createContent,
   updateContent,
-  reorderContents,
   deleteContent,
-  bulkPublishContent,
 } from '../controllers/contentController.js';
+import {
+  publishContent,
+  reorderScreenPlayback,
+} from '../controllers/screenContentController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 import { uploadMedia } from '../middleware/uploadMiddleware.js';
+import {
+  validateCreateContent,
+  validatePublishContent,
+  validateReorderContent,
+} from '../validations/contentValidation.js';
 
 const router = express.Router();
 
-// Bulk publish endpoint
-router.post('/bulk-publish', protect, admin, uploadMedia.single('file'), bulkPublishContent);
+// Bulk publish endpoint (convenience alias)
+router.post(
+  '/bulk-publish',
+  protect,
+  admin,
+  uploadMedia.single('file'),
+  publishContent
+);
 
-// Reorder endpoint
-router.post('/reorder', protect, admin, reorderContents);
+// Reorder endpoint (convenience alias)
+router.post(
+  '/reorder',
+  protect,
+  admin,
+  validateReorderContent,
+  reorderScreenPlayback
+);
 
-router.route('/')
+router
+  .route('/')
   .get(getContents)
-  .post(protect, admin, uploadMedia.single('file'), createContent);
+  .post(
+    protect,
+    admin,
+    uploadMedia.single('file'),
+    validateCreateContent,
+    createContent
+  );
 
-router.route('/:id')
+router
+  .route('/:id')
   .get(getContentById)
-  .put(protect, admin, updateContent)
+  .put(
+    protect,
+    admin,
+    uploadMedia.single('file'),
+    updateContent
+  )
   .delete(protect, admin, deleteContent);
 
 export default router;
